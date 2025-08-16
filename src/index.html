@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Progresiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .capital-highlight {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 30px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .capital-highlight h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .capital-highlight .amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .levels-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .levels-table thead {
+            background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            color: white;
+        }
+
+        .levels-table th {
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .levels-table td {
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 500;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .level-1, .level-2 {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+        }
+
+        .level-3 {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+        }
+
+        .level-4, .level-high {
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            color: #991b1b;
+        }
+
+        .sequence {
+            font-family: 'Monaco', monospace;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .cost {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .risk-low {
+            background: #10b981;
+            color: white;
+        }
+
+        .risk-medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .risk-high {
+            background: #ef4444;
+            color: white;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 20px;
+            margin: 20px 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        }
+
+        .warning h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .input-group {
+                width: 100%;
+            }
+
+            .input-group input,
+            .input-group select {
+                min-width: 100%;
+            }
+
+            .levels-table {
+                font-size: 0.85rem;
+            }
+
+            .levels-table th,
+            .levels-table td {
+                padding: 10px 6px;
+            }
+
+            .capital-highlight .amount {
+                font-size: 1.8rem;
+            }
+        }
+
+        .percentage {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Calculadora Progresiva de Baccarat</h1>
+            <p>Sistema de Martingala por Niveles - Gestión de Capital Inteligente</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="input-group">
+                    <label for="chipCost">💰 Costo por Ficha</label>
+                    <input type="number" id="chipCost" min="0.01" step="0.01" value="1" placeholder="Ej: 1.00">
+                </div>
+                <div class="input-group">
+                    <label for="maxLevel">📊 Nivel Máximo</label>
+                    <select id="maxLevel">
+                        <option value="4" selected>Nivel 4</option>
+                        <option value="5">Nivel 5</option>
+                        <option value="6">Nivel 6</option>
+                        <option value="7">Nivel 7</option>
+                        <option value="8">Nivel 8</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="capital-highlight" id="capitalHighlight">
+            <h3>💎 Capital Recomendado</h3>
+            <div class="amount" id="recommendedCapital">$0.00</div>
+            <p>Capital necesario para operar hasta el nivel máximo seleccionado</p>
+        </div>
+
+
+
+        <div class="table-container">
+            <table class="levels-table">
+                <thead>
+                    <tr>
+                        <th>Nivel</th>
+                        <th class="tooltip" data-tooltip="Secuencia de 3 martingalas">Apuestas</th>
+                        <th class="tooltip" data-tooltip="Fichas totales del nivel">Total Nivel</th>
+                        <th class="tooltip" data-tooltip="Fichas acumuladas desde nivel 1">Acumulado</th>
+                        <th class="tooltip" data-tooltip="Fichas para reiniciar al nivel 1">Reinicio</th>
+                        <th class="tooltip" data-tooltip="Costo monetario total">Costo</th>
+                        <th class="tooltip" data-tooltip="Porcentaje del capital usado">% Capital</th>
+                        <th>Riesgo</th>
+                    </tr>
+                </thead>
+                <tbody id="levelsTableBody">
+                    <!-- Contenido generado dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        class BaccaratCalculator {
+            constructor() {
+                this.chipCostInput = document.getElementById('chipCost');
+                this.maxLevelSelect = document.getElementById('maxLevel');
+                this.recommendedCapitalDisplay = document.getElementById('recommendedCapital');
+                this.tableBody = document.getElementById('levelsTableBody');
+                
+                this.bindEvents();
+                this.calculate();
+            }
+
+            bindEvents() {
+                this.chipCostInput.addEventListener('input', () => this.calculate());
+                this.maxLevelSelect.addEventListener('change', () => this.calculate());
+            }
+
+            getLevelData(level) {
+                const base = Math.pow(2, level - 1);
+                return {
+                    level: level,
+                    bets: [base, base * 2, base * 4],
+                    resetChips: level === 1 ? 0 : level + 3 // Nivel 1: cualquier ganancia, Nivel 2: 5, Nivel 3: 6, etc.
+                };
+            }
+
+            formatCurrency(amount) {
+                return new Intl.NumberFormat('es-ES', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 2
+                }).format(amount);
+            }
+
+            getRiskLevel(level) {
+                if (level <= 2) return { class: 'risk-low', text: 'Bajo' };
+                if (level === 3) return { class: 'risk-medium', text: 'Medio' };
+                return { class: 'risk-high', text: 'Alto' };
+            }
+
+            getRowClass(level) {
+                if (level <= 2) return 'level-1 level-2'.split(' ')[level - 1] || 'level-1';
+                if (level === 3) return 'level-3';
+                return 'level-4';
+            }
+
+            calculate() {
+                const chipCost = parseFloat(this.chipCostInput.value) || 0;
+                const maxLevel = parseInt(this.maxLevelSelect.value);
+
+                if (chipCost <= 0) {
+                    this.showError();
+                    return;
+                }
+
+                let totalAccumulated = 0;
+                let maxCapitalNeeded = 0;
+                const levels = [];
+
+                // Calcular datos para cada nivel
+                for (let i = 1; i <= maxLevel; i++) {
+                    const levelData = this.getLevelData(i);
+                    const levelTotal = levelData.bets.reduce((sum, bet) => sum + bet, 0);
+                    totalAccumulated += levelTotal;
+                    
+                    if (totalAccumulated > maxCapitalNeeded) {
+                        maxCapitalNeeded = totalAccumulated;
+                    }
+
+                    levels.push({
+                        ...levelData,
+                        levelTotal: levelTotal,
+                        accumulated: totalAccumulated,
+                        cost: totalAccumulated * chipCost
+                    });
+                }
+
+                // Actualizar capital recomendado
+                this.recommendedCapitalDisplay.textContent = this.formatCurrency(maxCapitalNeeded * chipCost);
+
+                // Generar tabla
+                this.generateTable(levels, chipCost, maxCapitalNeeded);
+            }
+
+            generateTable(levels, chipCost, maxCapital) {
+                this.tableBody.innerHTML = '';
+
+                levels.forEach(level => {
+                    const row = document.createElement('tr');
+                    row.className = this.getRowClass(level.level);
+                    
+                    const risk = this.getRiskLevel(level.level);
+                    const percentage = ((level.accumulated / maxCapital) * 100).toFixed(1);
+
+                    row.innerHTML = `
+                        <td><strong>Nivel ${level.level}</strong></td>
+                        <td class="sequence">${level.bets.join(' → ')}</td>
+                        <td><strong>${level.levelTotal}</strong> fichas</td>
+                        <td><strong>${level.accumulated}</strong> fichas</td>
+                        <td>${level.resetChips === 0 ? 'Cualquier ganancia' : level.resetChips + ' fichas'}</td>
+                        <td class="cost">${this.formatCurrency(level.cost)}</td>
+                        <td>
+                            ${percentage}%
+                            <span class="percentage">del capital</span>
+                        </td>
+                        <td>
+                            <span class="risk-indicator ${risk.class}">${risk.text}</span>
+                        </td>
+                    `;
+
+                    this.tableBody.appendChild(row);
+                });
+            }
+
+            showError() {
+                this.recommendedCapitalDisplay.textContent = 'Error: Ingrese un costo válido';
+                this.tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #ef4444;">
+                            <strong>⚠️ Por favor, ingrese un costo por ficha mayor a 0</strong>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Inicializar calculadora cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            new BaccaratCalculator();
+        });
+    </script>
+</body>
+</html>
